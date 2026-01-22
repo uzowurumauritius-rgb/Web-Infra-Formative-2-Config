@@ -1,0 +1,64 @@
+server {
+    listen 80;
+    server_name localhost;
+
+    root /var/www/html;
+    index index.html;
+
+    # Main location - handles all HTTP methods
+    location / {
+
+        # Add header to show which method was received
+        add_header X-Method-Received $request_method;
+
+        # Handle GET requests
+        if ($request_method = GET) {
+            return 200 "GET request received";
+        }
+
+        # Handle HEAD requests
+        if ($request_method = HEAD) {
+            return 200;
+        }
+
+        # Simulate POST request handling
+        if ($request_method = POST) {
+            return 200 '{"status":"success","method":"POST","message":"POST request received"}';
+        }
+
+        # Simulate PUT request handling
+        if ($request_method = PUT) {
+            return 200 '{"status":"success","method":"PUT","message":"PUT request received"}';
+        }
+
+        # Simulate DELETE request handling
+        if ($request_method = DELETE) {
+            return 200 '{"status":"success","method":"DELETE","message":"DELETE request received"}';
+        }
+
+        # Default: Serve static files for GET/HEAD requests
+        try_files $uri $uri/ =404;
+    }
+
+    # API endpoint that accepts all methods
+    location /api {
+
+        add_header Content-Type application/json;
+
+        if ($request_method = GET) {
+            return 200 '{"status":"success","method":"GET","endpoint":"/api"}';
+        }
+
+        if ($request_method = POST) {
+            return 200 '{"status":"success","method":"POST","data":"received","endpoint":"/api"}';
+        }
+
+        if ($request_method = PUT) {
+            return 200 '{"status":"success","method":"PUT","data":"updated","endpoint":"/api"}';
+        }
+
+        if ($request_method = DELETE) {
+            return 200 '{"status":"success","method":"DELETE","data":"deleted","endpoint":"/api"}';
+        }
+    }
+}
